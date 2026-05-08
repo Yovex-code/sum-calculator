@@ -1,8 +1,31 @@
 import tkinter as tk
 from tkinter import messagebox, simpledialog
+import json
+import os
+
+SAVE_FILE = "data.json"
+
 
 total = 0
 history = []
+
+
+def save_data():
+    data = {
+        "history": history,
+        "total": total
+    }
+    with open(SAVE_FILE, "w") as f:
+        json.dump(data, f)
+
+
+def load_data():
+    global history, total
+    if os.path.exists(SAVE_FILE):
+        with open(SAVE_FILE, "r") as f:
+            data = json.load(f)
+            history = data.get("history", [])
+            total = data.get("total", 0)
 
 
 def update_total_label():
@@ -23,6 +46,7 @@ def add_number():
         total += num
         update_total_label()
         refresh_history_list()
+        save_data()
         entry.delete(0, tk.END)
     except ValueError:
         messagebox.showerror("خطا", "لطفا یک عدد وارد کنید")
@@ -47,6 +71,7 @@ def edit_selected():
 
         update_total_label()
         refresh_history_list()
+        save_data()
 
     except IndexError:
         messagebox.showerror("خطا", "لطفا یک مقدار را از هیستوری انتخاب کنید")
@@ -61,6 +86,7 @@ def delete_selected():
 
         update_total_label()
         refresh_history_list()
+        save_data()
 
     except IndexError:
         messagebox.showerror("خطا", "لطفا یک مقدار را از هیستوری انتخاب کنید")
@@ -73,6 +99,7 @@ def reset_total():
         history = []
         update_total_label()
         refresh_history_list()
+        save_data()
 
 
 # رابط گرافیکی
@@ -110,5 +137,10 @@ delete_btn.pack(pady=2)
 
 reset_btn = tk.Button(app, text="ریست برای شیفت بعد", command=reset_total, width=20)
 reset_btn.pack(pady=10)
+
+
+load_data()
+update_total_label()
+refresh_history_list()
 
 app.mainloop()
