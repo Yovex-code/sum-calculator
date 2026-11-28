@@ -144,3 +144,5 @@ update_total_label()
 refresh_history_list()
 
 app.mainloop()
+
+#Created by Alireza Yovex
